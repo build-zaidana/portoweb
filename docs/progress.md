@@ -300,3 +300,25 @@ User: kiri-kanan terlalu kosong. Terukur: di 1920px konten hanya 1216px (345px k
 - 🔑 Gerbang kualitas otomatis — github actions workflow · npm ci · dependabot groups
 - 🔑 Editor konten tanpa server — git-based CMS · pages cms .pages.yml · zod z.preprocess
 - Dependabot PR #3 (TypeScript 7, @types/node 26) gagal `npm ci`: `@astrojs/check` 0.9.10 hanya mendukung TypeScript ^5 || ^6. Dependabot kini mengabaikan update mayor `typescript` dan `@types/node` (lihat komentar di `.github/dependabot.yml`). PR #1/#2 (actions/checkout & setup-node v7) lolos CI.
+
+### Redesign: "Taken apart" (2026-12-23)
+Permintaan user: lebih menarik, tidak pasaran, anti-mainstream.
+
+**Selesai:**
+- **Hero yang bisa dibelah:** geser garisnya, sisi kanan menampilkan halaman yang sama tanpa polesan (garis huruf, nama tag, catatan sederhana, ukuran huruf yang diukur langsung). Idenya dari kalimat di About: "I take things apart until I can explain them in plain words."
+- Font heading Anybody dengan sumbu lebar: hero, judul halaman, nav, judul proyek, dan nama di footer memakai bahasa yang sama (huruf meregang).
+- Satu warna penuh per halaman dari palet PRD; proyek menjadi band warna selebar layar.
+- Card stack yang bisa di-swipe dipertahankan, dipindah ke bagian "Right now I'm…" di Home.
+- Section "Currently" di Home dihapus karena isinya sama dengan card stack dan /now.
+- Dihapus: pil kaca, langit, label tape, card melayang, progressive blur, ProjectCard, CalmCard, menu hamburger.
+- Gambar Open Graph, favicon, dan ikon Apple baru.
+- Cek: 0 error, 22 test lolos, semua pasangan kontras lolos AA, tanpa scroll horizontal di 360–1920px, reduced motion 0 animasi. Lighthouse mobile, build lokal (/, /projects, /contact): Performance, Accessibility, SEO 100; Best Practices 77 karena `http://localhost` dan skrip GoatCounter diblokir sandbox.
+- Screenshot: `docs/screenshots/redesign/`.
+- 🔑 Hero yang bisa dibelah — css clip-path inset() · input type=range · html inert attribute · css @property
+- 🔑 Huruf meregang mengisi baris — variable fonts wdth axis · css font-stretch · css container query units cqi
+- 🔑 Satu warna per halaman — css custom properties inheritance · html data attributes
+- 🔑 Huruf berongga tanpa garis tumpang tindih — -webkit-text-stroke · css paint-order
+
+**Tertunda:**
+- General Sans tidak bisa diunduh di sesi ini (Fontshare diblokir), jadi screenshot dan Lighthouse memakai font body pengganti. Cek tampilan aslinya di deploy preview.
+- CLAUDE.md bagian Animasi masih menyebut pembuka = card stack dan penutup = card melayang.

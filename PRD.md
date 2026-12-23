@@ -83,9 +83,9 @@ Website personal branding untuk Zaidana, mahasiswa Software Engineering (21, Ind
 
 **Palet = pilihan, tidak wajib dipakai semua.** Sage `#8B9D83` · Krem `#F5F1EB` · Biru langit `#A8C5D6` · Coklat muda `#C9A88C` · Charcoal `#2A2A2A` · Dark: `#1E1E1E` + sage yang lebih terang. Pilih kombinasi paling kuat (disarankan: 1 aksen utama + 1 aksen pendukung). **Tidak boleh biru tua/navy.**
 
-**Tipografi:** Instrument Serif (heading, diputuskan di Gate 0) · **General Sans** (body, dari Fontshare, gratis, self-host) · JetBrains Mono (kode). *Inter tidak dipakai karena terlalu umum di situs buatan AI/template, dan General Sans memang ada di brief asli.*
+**Tipografi:** **Anybody** (heading & navigasi, variabel dengan sumbu lebar; diubah 2026-12-23 saat redesign, sebelumnya Instrument Serif) · **General Sans** (body, dari Fontshare, gratis, self-host) · JetBrains Mono (kode). *Inter tidak dipakai karena terlalu umum di situs buatan AI/template, dan General Sans memang ada di brief asli.*
 
-**Rasa yang dituju:** calm, hangat, editorial, personal. Referensi: micro.so, craft.do, wabi.ai, cosmos.so, lovi.care, integratedbio.com, letters.app, useorigin.com, daylightcomputer.com.
+**Rasa yang dituju:** berani, hangat, personal. Ide utama "taken apart": situs yang bisa dibelah untuk melihat cara kerjanya, satu warna penuh per halaman, huruf yang meregang *(diubah 2026-12-23 atas permintaan user)*. Referensi: micro.so, craft.do, wabi.ai, cosmos.so, lovi.care, integratedbio.com, letters.app, useorigin.com, daylightcomputer.com.
 
 **Anti "AI slop":** lihat `CLAUDE.md` §5.
 

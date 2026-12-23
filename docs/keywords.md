@@ -197,3 +197,16 @@
 | `dependabot groups` | Tooling | .github/dependabot.yml | 7 |
 | `git-based CMS` | Tooling | .pages.yml (Pages CMS) | 7 |
 
+## Redesign "Taken apart"
+
+| Keyword | Topik | Dipakai di | Fase |
+|---|---|---|---|
+| `variable fonts wdth axis` | Typography | tokens.css, lib/stretch.ts | 8 |
+| `css font-stretch` | Typography | SiteHeader, ProjectBand, SiteFooter | 8 |
+| `css container query units cqi` | CSS | HeroFace, StretchTitle | 8 |
+| `css clip-path inset()` | CSS | Hero.astro | 8 |
+| `css @property` | CSS | Hero.astro (`--cut`) | 8 |
+| `input type=range styling` | HTML/CSS | Hero.astro | 8 |
+| `html inert attribute` | Accessibility | Hero.astro | 8 |
+| `-webkit-text-stroke` `css paint-order` | CSS | HeroFace.astro | 8 |
+| `astro fontProviders.local()` | Astro | astro.config.mjs | 8 |
