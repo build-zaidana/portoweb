@@ -1,12 +1,10 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32">
-  <style>
-    rect { fill: #2a2a2a; }
-    path { stroke: #f3f2ee; }
-    @media (prefers-color-scheme: dark) {
-      rect { fill: #aec2a5; }
-      path { stroke: #161915; }
-    }
-  </style>
-  <rect width="32" height="32" rx="9" />
-  <path d="M10.2 10.4c3.9-.3 7.8-.3 11.6.1-3.9 3.8-7.7 7.6-11.5 11.4 3.9.3 7.8.3 11.7 0" fill="none" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+  <!-- A Z cut open: finished on the left, outlined on the right, like the hero. -->
+  <rect width="32" height="32" rx="6" fill="#c3d0bb" />
+  <clipPath id="tile"><rect width="32" height="32" rx="6" /></clipPath>
+  <clipPath id="left"><path d="M0 0h18v32H0z" /></clipPath>
+  <clipPath id="right"><path d="M18 0h14v32H18z" /></clipPath>
+  <path clip-path="url(#tile)" d="M18 0h14v32H18z" fill="#20261e" />
+  <path clip-path="url(#left)" d="M5 7h22v5.500l-11.500 7H27V25H5v-5.500l11.500-7H5z" fill="#20261e" />
+  <path clip-path="url(#right)" d="M5 7h22v5.500l-11.500 7H27V25H5v-5.500l11.500-7H5z" fill="none" stroke="#eef1ea" stroke-width="1.600" />
 </svg>

@@ -1,15 +1,14 @@
 ---
 /**
- * Pill button, rendered as <a> when `href` is given, otherwise <button>.
+ * Button, rendered as <a> when `href` is given, otherwise <button>.
  *
  * Variants (one clear hierarchy per screen):
  * - primary:   solid ink. The single main action.
  * - secondary: outline. Everything else.
- * - glass:     frosted pill with a moving sheen. ONLY for the hero CTA and the nav CTA.
  */
 import type { HTMLAttributes } from "astro/types";
 
-type Variant = "primary" | "secondary" | "glass";
+type Variant = "primary" | "secondary";
 type Size = "md" | "lg";
 
 type Props = {
@@ -24,12 +23,7 @@ const Tag = href ? "a" : "button";
 const typeAttr = href ? {} : { type: (rest as HTMLAttributes<"button">).type ?? "button" };
 ---
 
-<Tag
-  href={href}
-  class:list={["btn", `btn--${variant}`, `btn--${size}`, { glass: variant === "glass" }, className]}
-  {...typeAttr}
-  {...rest}
->
+<Tag href={href} class:list={["btn", `btn--${variant}`, `btn--${size}`, className]} {...typeAttr} {...rest}>
   <span class="btn__label">
     <slot />
   </span>
@@ -53,16 +47,16 @@ const typeAttr = href ? {} : { type: (rest as HTMLAttributes<"button">).type ?? 
     gap: 0.5rem;
     min-block-size: var(--btn-h);
     padding-inline: 1.25rem;
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     font-family: var(--font-sans);
     font-size: var(--text-step--1);
-    font-weight: 500;
+    font-weight: 600;
     line-height: 1;
     letter-spacing: 0.005em;
     text-decoration: none;
     white-space: nowrap;
     cursor: pointer;
-    overflow: hidden; /* clips the secondary fill and the glass sheen to the pill */
+    overflow: hidden; /* clips the secondary fill to the button */
     transition:
       transform var(--dur-4) var(--ease-spring),
       background-color var(--dur-2) var(--ease-out),
@@ -101,7 +95,7 @@ const typeAttr = href ? {} : { type: (rest as HTMLAttributes<"button">).type ?? 
 
   /* ── Secondary: outline that fills with ink from the bottom ────── */
   .btn--secondary {
-    border: 1px solid var(--line-strong);
+    border: 2px solid var(--ink);
     color: var(--ink);
   }
   .btn--secondary::before {
@@ -121,41 +115,10 @@ const typeAttr = href ? {} : { type: (rest as HTMLAttributes<"button">).type ?? 
     clip-path: inset(0 0 0 0);
   }
 
-  /* ── Glass (wabi.ai): frosted surface from global .glass + a light sweep ── */
-  .btn--glass {
-    color: var(--ink);
-  }
-  .btn--glass::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: linear-gradient(105deg, transparent 30%, var(--glass-shine) 48%, transparent 66%);
-    background-size: 250% 100%;
-    background-position: 130% 0;
-    opacity: 0;
-    transition:
-      background-position var(--dur-4) var(--ease-in-out),
-      opacity var(--dur-2) var(--ease-out);
-  }
-  .btn--glass:hover::after {
-    background-position: -30% 0;
-    opacity: 1;
-  }
-  .btn--glass:hover {
-    box-shadow:
-      inset 0 1px 0 var(--glass-shine),
-      0 1px 1px var(--shadow-tint),
-      0 14px 32px -12px var(--shadow-tint);
-  }
-
   @media (prefers-reduced-motion: reduce) {
     .btn:hover,
     .btn:active {
       transform: none;
-    }
-    .btn--glass::after {
-      display: none;
     }
   }
 </style>

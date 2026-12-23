@@ -10,8 +10,10 @@ import SiteHeader from "../components/SiteHeader.astro";
 import SiteFooter from "../components/SiteFooter.astro";
 import SketchFilter from "../components/ui/SketchFilter.astro";
 import Analytics from "../components/Analytics.astro";
+import { parsePalette } from "../lib/contrast";
 import { site } from "../lib/site";
 import { pageTransition } from "../lib/motion";
+import tokensCss from "../styles/tokens.css?raw";
 import "../styles/global.css";
 
 interface Props {
@@ -24,6 +26,8 @@ interface Props {
   noindex?: boolean;
   /** Show the closing moment (floating cards + big CTA) above the footer. Home only. */
   closing?: boolean;
+  /** The flat color the page is painted in. Omit for the plain field (long reading). */
+  field?: "sage" | "sky" | "tan";
   /** Open Graph type: "article" for posts and project write-ups. */
   ogType?: "website" | "article";
 }
@@ -34,15 +38,18 @@ const {
   image,
   noindex = false,
   closing = false,
+  field,
   ogType = "website",
 } = Astro.props;
 const fullTitle = title ? `${title} · ${site.name}` : site.title;
+const palette = parsePalette(tokensCss);
+const fieldToken = field ? `field-${field}` : "paper";
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const ogImage = new URL(image ?? site.ogImage, Astro.site).href;
 ---
 
 <!doctype html>
-<html lang={site.locale}>
+<html lang={site.locale} data-field={field}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -62,20 +69,20 @@ const ogImage = new URL(image ?? site.ogImage, Astro.site).href;
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content={`${site.name}: learning to build software that helps people`} />
+    <meta property="og:image:alt" content={`${site.name}: I take software apart to see how it works`} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <!-- Browser UI color follows the page surface in each mode. -->
-    <meta name="theme-color" content="#f3f2ee" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#161915" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content={palette.light[fieldToken]} media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content={palette.dark[fieldToken]} media="(prefers-color-scheme: dark)" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="sitemap" href="/sitemap-index.xml" />
     <link rel="alternate" type="application/rss+xml" title={`${site.name} · Writing`} href="/rss.xml" />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Only the display serif is above the fold on every page, so only it is preloaded. -->
-    <Font cssVariable="--font-instrument-serif" preload />
+    <!-- Only the display face is above the fold on every page, so only it is preloaded. -->
+    <Font cssVariable="--font-anybody" preload />
     <Font cssVariable="--font-general-sans" />
     <Font cssVariable="--font-jetbrains-mono" />
     <Font cssVariable="--font-caveat" />
@@ -123,6 +130,10 @@ const ogImage = new URL(image ?? site.ogImage, Astro.site).href;
       opacity: 0;
       transform: translateY(-0.5rem);
     }
+  }
+  /* Swiped cards leave through the side of the screen without widening the page. */
+  main {
+    overflow-x: clip;
   }
   main:focus {
     outline: none;

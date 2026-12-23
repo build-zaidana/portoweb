@@ -2,14 +2,12 @@
 /** Friendly 404: says what happened in plain words and offers the likely next stops. */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Button from "../components/ui/Button.astro";
-import LabelStrip from "../components/ui/LabelStrip.astro";
 import SketchIcon from "../components/ui/SketchIcon.astro";
 ---
 
-<BaseLayout title="Page not found" description="This page doesn't exist." noindex>
+<BaseLayout title="Page not found" description="This page doesn't exist." noindex field="tan">
   <section class="lost wrap" aria-labelledby="lost-title">
     <div class="copy">
-      <LabelStrip text="404" seed={3} />
       <h1 id="lost-title" class="page-title">
         This page isn't here.
       </h1>

@@ -2,12 +2,10 @@
 /** Where the contact form lands when it is sent without JavaScript (Netlify Forms redirect). */
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import Button from "../../components/ui/Button.astro";
-import LabelStrip from "../../components/ui/LabelStrip.astro";
 ---
 
-<BaseLayout title="Message sent" description="Your message to Zaidana was sent." noindex>
+<BaseLayout title="Message sent" description="Your message to Zaidana was sent." noindex field="sky">
   <section class="sent wrap" aria-labelledby="sent-title">
-    <LabelStrip text="Message sent" seed={5} />
     <h1 id="sent-title" class="page-title">
       Thanks, your message was sent.
     </h1>

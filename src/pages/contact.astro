@@ -8,6 +8,7 @@
  * Right: the form. Email and social links appear only once they exist (src/lib/site.ts).
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
+import StretchTitle from "../components/ui/StretchTitle.astro";
 import Button from "../components/ui/Button.astro";
 import { contact, profile } from "../lib/site";
 
@@ -21,12 +22,13 @@ const topics = [
 <BaseLayout
   title="Contact"
   description="Get in touch with Zaidana about remote internships, junior roles, or a chat about fullstack and AI."
+  field="sky"
 >
   <div class="page wrap">
+    <div class="title-row">
+      <StretchTitle id="contact-title" text="Let's talk" em={7.52} />
+    </div>
     <section class="info" aria-labelledby="contact-title">
-      <h1 id="contact-title" class="page-title">
-        Let's talk
-      </h1>
       <p class="lead">
         Hiring for a remote internship or junior role, building something in education or AI, or just want to
         talk tech? Send a note and I'll reply by email.
@@ -262,12 +264,15 @@ const topics = [
   .page {
     display: grid;
     gap: clamp(2.5rem, 2rem + 3vw, 5rem);
-    padding-block: clamp(2.5rem, 1.5rem + 4vw, 5rem) clamp(4rem, 3rem + 4vw, 7rem);
+    padding-block: clamp(1.5rem, 3vw, 3rem) clamp(4rem, 3rem + 4vw, 7rem);
   }
   @media (min-width: 64rem) {
     .page {
       grid-template-columns: minmax(0, 1fr) minmax(0, 32rem);
       align-items: start;
+    }
+    .title-row {
+      grid-column: 1 / -1;
     }
   }
 
@@ -343,7 +348,7 @@ const topics = [
     min-block-size: 2.75rem;
     padding-inline: 1rem;
     border: 1px solid var(--line-strong);
-    border-radius: 999px;
+    border-radius: var(--radius-sm);
     background-color: var(--surface-raised);
     font-size: var(--text-step--1);
     cursor: pointer;

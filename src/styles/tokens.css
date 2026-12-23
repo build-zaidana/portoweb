@@ -22,38 +22,49 @@
 }
 
 :root {
-  /* ── Base surfaces ────────────────────────────────────────────
-     Light: warm-neutral paper, still greyer than the "AI cream" #F4F1EA. The warmth
-     lives in the surfaces (warm stone), which sit a clear step away from the page.
-     Dark: green-tinted night, lifted in steps instead of shadows. */
-  --paper: light-dark(#f3f1ec, #161915);
-  --surface: light-dark(#e6e1d7, #1f231e);
-  --surface-raised: light-dark(#fdfcf9, #292e28);
+  /* ── Fields: one flat color per page ──────────────────────────
+     <html data-field="…"> picks the page's color (see the block below :root). The palette
+     is painted edge to edge instead of being sprinkled on cards. */
+  --field-sage: light-dark(#c3d0bb, #1b231a);
+  --field-sage-2: light-dark(#d3dccd, #283226);
+  --field-sky: light-dark(#c2d8e4, #16272a);
+  --field-sky-2: light-dark(#d3e3ec, #213639);
+  --field-tan: light-dark(#e2cbb6, #2a2019);
+  --field-tan-2: light-dark(#ecdccd, #3a2d23);
+
+  /* ── Base surfaces (the plain field, used for long reading) ── */
+  --paper: light-dark(#edf0ea, #161915);
+  --surface: light-dark(#dce3d6, #232922);
+  --surface-raised: light-dark(#fafcf8, #30382e);
+
+  /* ── Inside: the layer under the finish ───────────────────────
+     Always the opposite of the page (dark by day, light by night). Used by the opened
+     half of the hero and by the footer, through the .inverse class in global.css. */
+  --inside: light-dark(#20261e, #dbe3d4);
+  --on-inside: light-dark(#eef1ea, #20251f);
+  --on-inside-soft: light-dark(#b9c2b1, #4b5346);
+  --inside-accent: light-dark(#a8c5d6, #2c515c);
 
   /* ── Ink ─────────────────────────────────────────────────── */
-  --ink: light-dark(#2a2a2a, #eceae4);
-  --ink-soft: light-dark(#5c5a55, #a8a79e);
+  --ink: light-dark(#23261f, #eceae4);
+  --ink-soft: light-dark(#474b41, #b0b0a6);
 
   /* ── Accent: sage (primary) ──────────────────────────────────
      --sage is a surface/illustration color (2.6:1, never for text).
      --accent is the text-safe sage used for links + focus ring. */
   --sage: light-dark(#8b9d83, #8b9d83);
-  --accent: light-dark(#4a5d44, #aec2a5);
+  --accent: light-dark(#2f4a29, #aec2a5);
 
   /* ── Supporting accents (surfaces only) ───────────────────── */
-  --sky: light-dark(#a8c5d6, #b4cfdd);
-  --tan: light-dark(#c9a88c, #d6bca5);
+  --sky: light-dark(#a8c5d6, #a8c5d6);
+  --tan: light-dark(#c9a88c, #c9a88c);
   /* Text placed ON a sage/sky/tan fill stays dark in both modes. */
-  --on-fill: light-dark(#2a2a2a, #161915);
+  --on-fill: light-dark(#23261f, #161915);
 
   /* ── Pastel tints (hero card chips, About) ──────────────────── */
   --tint-sage: light-dark(#e1e7dc, #222a20);
   --tint-sky: light-dark(#dfeaf0, #1e2626); /* dark: teal-grey, kept away from navy */
   --tint-tan: light-dark(#efe4d8, #2b241e);
-
-  /* ── Label-maker tape (hero strip): black plastic in both modes ── */
-  --tape: light-dark(#1c1c1a, #1c1c1a);
-  --on-tape: light-dark(#f1efe9, #f1efe9);
 
   /* ── Deep card surfaces (integratedbio-style rhythm) ──────────
      Text on these always uses --on-deep. */
@@ -63,15 +74,8 @@
   --on-deep: light-dark(#f3f2ee, #eceae4);
   --on-deep-soft: light-dark(#c4c7bd, #b3b7ac);
 
-  /* ── Sky (hero backdrop): day clouds in light mode, a starry night in dark mode ── */
-  --sky-top: light-dark(#aecadb, #1c2d31);
-  --sky-bottom: light-dark(#e7eeee, #1d251f);
-  --cloud: light-dark(#fdfcf9, transparent);
-  --star: light-dark(transparent, rgb(236 234 228 / 0.85));
-  --star-grid: light-dark(transparent, rgb(236 234 228 / 0.16));
-
   /* ── Code: type names and numbers in highlighted snippets (keywords use --accent) ── */
-  --code-type: light-dark(#80512e, #d6bca5);
+  --code-type: light-dark(#6d4426, #d6bca5);
   /* Markdown code blocks (Shiki css-variables theme) reuse the same text tokens on --surface. */
   --astro-code-foreground: var(--ink);
   --astro-code-background: var(--surface);
@@ -86,17 +90,12 @@
   --astro-code-token-link: var(--accent);
 
   /* ── Form errors: a muted brick red, text-safe on paper and raised surfaces ── */
-  --danger: light-dark(#9a3b2c, #eba08f);
+  --danger: light-dark(#8a3023, #eba08f);
 
   /* ── Lines & states ───────────────────────────────────────── */
-  --line: light-dark(rgb(42 42 42 / 0.12), rgb(236 234 228 / 0.1));
-  --line-strong: light-dark(rgb(42 42 42 / 0.22), rgb(236 234 228 / 0.2));
+  --line: light-dark(rgb(35 38 31 / 0.18), rgb(236 234 228 / 0.14));
+  --line-strong: light-dark(rgb(35 38 31 / 0.34), rgb(236 234 228 / 0.28));
   --focus: var(--accent);
-
-  /* Glass (CTA + nav only) */
-  --glass-fill: light-dark(rgb(251 250 247 / 0.62), rgb(41 46 40 / 0.55));
-  --glass-edge: light-dark(rgb(255 255 255 / 0.85), rgb(236 234 228 / 0.14));
-  --glass-shine: light-dark(rgb(255 255 255 / 0.7), rgb(236 234 228 / 0.16));
 
   /* Shadows are warm and only used where something is "lifted".
      In dark mode depth comes from surface lightness, so the tint is transparent. */
@@ -117,6 +116,20 @@
   --dur-4: 400ms; /* lift (spring), card travel, theme reveal */
 }
 
+/* The page's field replaces the plain paper, so every component inherits it. */
+:root[data-field="sage"] {
+  --paper: var(--field-sage);
+  --surface: var(--field-sage-2);
+}
+:root[data-field="sky"] {
+  --paper: var(--field-sky);
+  --surface: var(--field-sky-2);
+}
+:root[data-field="tan"] {
+  --paper: var(--field-tan);
+  --surface: var(--field-tan-2);
+}
+
 @media (prefers-reduced-motion: reduce) {
   :root {
     --dur-1: 0ms;
@@ -135,7 +148,7 @@
 @theme static {
   /* ── Type ─────────────────────────────────────────────────── */
   /* The --font-* families on the right come from the Astro Fonts API (astro.config.mjs). */
-  --font-display: var(--font-instrument-serif), "Iowan Old Style", Georgia, serif;
+  --font-display: var(--font-anybody), "Arial Black", system-ui, sans-serif;
   --font-sans: var(--font-general-sans), system-ui, sans-serif;
   --font-mono: var(--font-jetbrains-mono), ui-monospace, monospace;
   /* Handwritten margin notes only (never body text or UI labels). */
@@ -148,20 +161,20 @@
   --text-step-0--line-height: 1.6;
   --text-step-1: 1.25rem; /* 20px — lead */
   --text-step-1--line-height: 1.5;
-  --text-step-2: 1.875rem; /* 30px — card titles. Instrument Serif has one thin weight, so not smaller */
+  --text-step-2: 1.5rem; /* 24px, card titles */
   --text-step-2--line-height: 1.1;
   --text-step-3: clamp(2rem, 1.5rem + 1.8vw, 2.75rem); /* section titles */
   --text-step-3--line-height: 1.04;
-  --text-step-4: clamp(2.75rem, 1.7rem + 4vw, 4.75rem); /* page titles */
+  --text-step-4: clamp(2.5rem, 1.3rem + 4.6vw, 5.25rem); /* long page titles */
   --text-step-4--line-height: 0.98;
-  --text-step-5: clamp(3.5rem, 1.6rem + 7.5vw, 8rem); /* hero, wordmark */
+  --text-step-5: clamp(3.25rem, 1.2rem + 8vw, 8rem); /* the month on /now */
   --text-step-5--line-height: 0.9;
 
   /* ── Radius: scales with hierarchy, not one value for everything ── */
-  --radius-sm: 0.5rem; /* chips, inputs */
-  --radius-md: 0.875rem; /* mini-UI, icon tiles, arrow buttons */
-  --radius-lg: 1.375rem; /* cards */
-  --radius-xl: 2rem; /* calm cards, framed hero */
+  --radius-sm: 0.3rem; /* chips, inputs */
+  --radius-md: 0.6rem; /* mini-UI, icon tiles, arrow buttons */
+  --radius-lg: 0.9rem; /* cards */
+  --radius-xl: 1.25rem; /* calm cards, framed hero */
 
   /* ── Easing ───────────────────────────────────────────────── */
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1); /* measured on wabi.ai */

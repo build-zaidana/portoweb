@@ -41,13 +41,23 @@ export default defineConfig({
   // Fonts API: files are downloaded at build time and served from this site (self-hosted).
   fonts: [
     {
-      provider: fontProviders.fontsource(),
-      name: "Instrument Serif",
-      cssVariable: "--font-instrument-serif",
-      weights: [400],
-      styles: ["normal", "italic"],
-      subsets: ["latin"],
-      fallbacks: ["serif"],
+      // Display face. One variable file with two axes: weight and width (50% to 150%).
+      // The width axis is the site's signature, so the full range ships. From npm, so the
+      // build doesn't depend on a font API being reachable.
+      provider: fontProviders.local(),
+      name: "Anybody",
+      cssVariable: "--font-anybody",
+      fallbacks: ["sans-serif"],
+      options: {
+        variants: [
+          {
+            weight: "100 900",
+            stretch: "50% 150%",
+            style: "normal",
+            src: ["./node_modules/@fontsource-variable/anybody/files/anybody-latin-standard-normal.woff2"],
+          },
+        ],
+      },
     },
     {
       provider: fontProviders.fontshare(),
@@ -59,22 +69,36 @@ export default defineConfig({
     },
     {
       // Handwriting for margin notes on the hero cards (Gate 2 decision). One weight only.
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
       name: "Caveat",
       cssVariable: "--font-caveat",
-      weights: [600],
-      styles: ["normal"],
-      subsets: ["latin"],
       fallbacks: ["cursive"],
+      options: {
+        variants: [
+          {
+            weight: 600,
+            style: "normal",
+            src: ["./node_modules/@fontsource/caveat/files/caveat-latin-600-normal.woff2"],
+          },
+        ],
+      },
     },
     {
-      provider: fontProviders.fontsource(),
+      provider: fontProviders.local(),
       name: "JetBrains Mono",
       cssVariable: "--font-jetbrains-mono",
-      weights: ["400 700"],
-      styles: ["normal"],
-      subsets: ["latin"],
       fallbacks: ["monospace"],
+      options: {
+        variants: [
+          {
+            weight: "100 800",
+            style: "normal",
+            src: [
+              "./node_modules/@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2",
+            ],
+          },
+        ],
+      },
     },
   ],
 

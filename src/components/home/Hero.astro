@@ -1,257 +1,190 @@
 ---
 /**
- * Home hero, concept "A + logistics" (chosen at Gate 2).
- * Rian's 5-second read, in order:
- *   1 who (intro line) → 2 focus (headline + phrase) → 3 what Zaidana is looking for (logistics + CTA)
- *   → 4 proof (the card stack + a real GitHub link).
+ * Home hero: a page you can cut open. The visitor drags the seam and sees the same screen
+ * with its finish removed. It shows what Zaidana does (taking things apart, then explaining
+ * them in plain words) instead of describing it.
+ *
+ * - The handle is a native <input type="range">: mouse, touch, and arrow keys all work.
+ * - The inside copy is inert, so clicks fall through to the real links underneath.
+ * - Opening moment: the seam slides in from the right edge once (CSS only).
+ * - Without JavaScript the seam simply rests at its starting position.
  */
-import type { HeroCard } from "../../lib/hero";
-import { contactHref, profile } from "../../lib/site";
-import Button from "../ui/Button.astro";
-import LabelStrip from "../ui/LabelStrip.astro";
-import SampleBadge from "../ui/SampleBadge.astro";
-import SketchIcon from "../ui/SketchIcon.astro";
-import SkyBackdrop from "./SkyBackdrop.astro";
-import HeroStack from "./HeroStack.astro";
+import HeroFace from "./HeroFace.astro";
 
-interface Props {
-  cards: HeroCard[];
-}
-
-const { cards } = Astro.props;
-const first = cards[0];
+const START = 64;
 ---
 
-<section class="hero wrap" aria-labelledby="hero-title">
-  <div class="intro">
-    <p class="who">
-      I'm Zaidana, a {profile.role} in {profile.country}, focused on fullstack and AI.
-    </p>
-    <h1 id="hero-title" class="headline">
-      Learning to build software that helps people.
-    </h1>
-    {first && (
-      <p class="phrase" data-hero-phrase aria-live="polite">
-        Right now I'm <span data-phrase-verb>{first.verb}</span>{" "}
-        <strong data-phrase-text>{first.phrase}</strong>.
-        {/* Sample content is labeled here too, so the sentence never states a placeholder as fact. */}
-        <span class="phrase-sample" data-phrase-sample hidden={!first.sample}>
-          <SampleBadge />
-        </span>
-      </p>
-    )}
-
-    <div class="actions">
-      <Button variant="primary" size="lg" href={contactHref}>
-        Let's talk
-      </Button>
-      <Button variant="secondary" size="lg" href="/projects">
-        See my projects
-      </Button>
-    </div>
-
-    <dl class="logistics">
-      <div>
-        <dt class="sr-only">Looking for</dt>
-        <dd>
-          <span class="live" aria-hidden="true"></span>Open to remote internships and junior roles in
-          fullstack and AI
-        </dd>
-      </div>
-      <div>
-        <dt class="sr-only">Time zone</dt>
-        <dd>Time zone: UTC+7 (WIB, Jakarta)</dd>
-      </div>
-    </dl>
-
-    <a class="proof" href={profile.github.href} target="_blank" rel="noopener">
-      <SketchIcon name="build" size={18} />
-      <span>
-        My code is public on <span class="proof-url">{profile.github.label}</span>
-        <span class="sr-only">(opens in a new tab)</span>
-      </span>
-    </a>
+<section class="hero" aria-labelledby="hero-title" data-cutaway style={`--cut: ${START}`}>
+  <HeroFace />
+  <div class="opened inverse" aria-hidden="true" inert>
+    <HeroFace inside />
   </div>
-
-  <div class="visual">
-    <div class="sky-frame">
-      <SkyBackdrop seed={4} />
-      <HeroStack cards={cards} />
-    </div>
-    <LabelStrip class="hero-label" text="Open to remote roles" />
-  </div>
+  <div class="seam" aria-hidden="true"></div>
+  <label class="cut">
+    <span class="sr-only">Slide to look inside this page</span>
+    <input type="range" min="0" max="100" value={START} data-cut aria-valuetext={`${100 - START}% opened`} />
+  </label>
+  <p class="hint hint-finished" aria-hidden="true">
+    Drag to look inside
+  </p>
 </section>
+
+<script>
+  function setupCutaway() {
+    const root = document.querySelector<HTMLElement>("[data-cutaway]");
+    const input = root?.querySelector<HTMLInputElement>("[data-cut]");
+    if (!root || !input || root.dataset.bound) return;
+    root.dataset.bound = "true";
+
+    const cut = () => {
+      root.dataset.touched = "";
+      root.style.setProperty("--cut", input.value);
+      input.setAttribute("aria-valuetext", `${100 - Number(input.value)}% opened`);
+    };
+    input.addEventListener("input", cut);
+
+    // The note about letter size states a real, current number, never a made-up one.
+    const headline = root.querySelector<HTMLElement>(".inside .headline");
+    const measure = root.querySelector<HTMLElement>("[data-measure]");
+    const size = root.querySelector<HTMLElement>("[data-measure-size]");
+    if (!headline || !measure || !size) return;
+    const observer = new ResizeObserver(() => {
+      size.textContent = String(Math.round(Number.parseFloat(getComputedStyle(headline).fontSize)));
+      measure.hidden = false;
+    });
+    observer.observe(headline);
+    document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
+  }
+  document.addEventListener("astro:page-load", setupCutaway);
+</script>
+
+<style is:global>
+  /* Registered as a number so the opening moment can animate it. */
+  @property --cut {
+    syntax: "<number>";
+    inherits: true;
+    initial-value: 64;
+  }
+</style>
 
 <style>
   .hero {
-    display: grid;
-    gap: clamp(2.5rem, 2rem + 3vw, 4rem);
-    padding-block: clamp(2rem, 1rem + 4vw, 4.5rem) clamp(3rem, 2rem + 4vw, 6rem);
-  }
-  @media (min-width: 64rem) {
-    .hero {
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      align-items: center;
-      gap: 3rem;
-      min-block-size: min(46rem, calc(100svh - 5rem));
-    }
-  }
-
-  /* ── Left: words ─────────────────────────────────────────── */
-  .who {
-    font-size: var(--text-step-0);
-    color: var(--ink-soft);
-  }
-  /* Big, but capped so the logistics line stays in the first screen (Rian's 5-second read). */
-  .headline {
-    margin-block-start: 1rem;
-    max-inline-size: 12ch;
-    font-size: clamp(3.25rem, 1.6rem + 5.4vw, 6.5rem);
-    line-height: 0.92;
-    letter-spacing: -0.02em;
-  }
-  .phrase {
-    margin-block-start: 1.5rem;
-    max-inline-size: 30ch;
-    font-size: var(--text-step-1);
-    line-height: var(--text-step-1--line-height);
-    color: var(--ink-soft);
-    transition:
-      opacity var(--dur-2) var(--ease-out),
-      translate var(--dur-2) var(--ease-out);
-  }
-  .phrase-sample {
-    display: inline-block;
-    margin-inline-start: 0.35rem;
-    vertical-align: 0.15em;
-  }
-  .phrase-sample[hidden] {
-    display: none;
-  }
-  .phrase strong {
-    color: var(--ink);
-    font-weight: 500;
-  }
-  /* The phrase fades out and back in when the front card changes (HeroStack). */
-  .phrase.is-changing {
-    opacity: 0;
-    translate: 0 -0.35rem;
-  }
-
-  .actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-block-start: 2.25rem;
-  }
-
-  .logistics {
-    display: grid;
-    gap: 0.25rem;
-    margin-block-start: 1.75rem;
-    font-size: var(--text-step--1);
-    color: var(--ink-soft);
-  }
-  .logistics dd {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-  }
-  .logistics div:first-child dd {
-    color: var(--ink);
-    font-weight: 500;
-  }
-  .logistics div + div dd {
-    padding-inline-start: 1rem;
-  }
-  /* Small "available" dot (useorigin). Color is a hint; the text says it. */
-  .live {
-    inline-size: 0.5rem;
-    block-size: 0.5rem;
-    border-radius: 999px;
-    background-color: var(--sage);
-    box-shadow: 0 0 0 3px color-mix(in oklab, var(--sage) 30%, transparent);
-  }
-
-  .proof {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    min-block-size: 2.75rem;
-    margin-block-start: 0.75rem;
-    color: var(--ink);
-    font-size: var(--text-step--1);
-    text-decoration: none;
-  }
-  .proof-url {
-    color: var(--accent);
-    text-decoration: underline;
-    text-decoration-color: color-mix(in oklab, var(--accent) 40%, transparent);
-    text-underline-offset: 0.3em;
-    transition:
-      text-decoration-color var(--dur-2) var(--ease-out),
-      text-underline-offset var(--dur-3) var(--ease-spring);
-  }
-  .proof:hover .proof-url {
-    text-decoration-color: var(--accent);
-    text-underline-offset: 0.16em;
-  }
-
-  /* ── Right: the sky and the stack ────────────────────────── */
-  .visual {
-    position: relative;
-  }
-  .sky-frame {
+    --thumb: 3.5rem;
+    /* A range thumb travels from half its width to 100% minus half its width. */
+    --seam: calc(var(--thumb) / 2 + (100% - var(--thumb)) * var(--cut) / 100);
     position: relative;
     display: grid;
-    place-items: center;
-    min-block-size: clamp(31rem, 26rem + 14vw, 40rem);
-    padding: 3.5rem 1.5rem 1.5rem;
-    border-radius: var(--radius-xl);
-    isolation: isolate;
+    min-block-size: max(34rem, calc(100svh - 5rem));
+    overflow: clip;
   }
-  .sky-frame :global(.stack) {
-    position: relative;
-    z-index: 1;
+  .hero > :global(.face),
+  .opened {
+    grid-area: 1 / 1;
   }
-  /* Phones: keep swiped/back cards inside the frame so the page never scrolls sideways. */
-  @media (max-width: 47.99rem) {
-    .sky-frame {
-      overflow: clip;
-    }
+  .opened {
+    display: grid;
+    clip-path: inset(0 0 0 var(--seam));
   }
-  /* Label strip overlaps the sky's top-right corner, clear of the cards and the stack controls. */
-  .visual :global(.hero-label) {
+  .seam {
     position: absolute;
-    inset-block-start: -1.1rem;
-    inset-inline-end: -1.25rem;
-    z-index: 2;
-  }
-  @media (max-width: 47.99rem) {
-    /* Phones: tucked inside the gutter so it never causes sideways scroll. */
-    .visual :global(.hero-label) {
-      inset-inline-end: 0.25rem;
-      rotate: -3deg;
-    }
+    inset-block: 0;
+    inset-inline-start: var(--seam);
+    inline-size: 3px;
+    translate: -50% 0;
+    background-color: var(--ink);
+    pointer-events: none;
   }
 
-  /* ── Opening moment, part 1: the words settle in before the cards are dealt. ── */
-  @media (prefers-reduced-motion: no-preference) {
-    /* Only who / headline / phrase settle in; actions and facts are simply there. */
-    .intro > :nth-child(-n + 3) {
-      animation: hero-rise var(--dur-4) var(--ease-out) both;
+  /* ── The handle ── */
+  .cut {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 1.25rem;
+    block-size: var(--thumb);
+  }
+  .cut input {
+    appearance: none;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    margin: 0;
+    background: none;
+    cursor: ew-resize;
+    touch-action: pan-y;
+  }
+  .cut input:focus-visible {
+    outline: none;
+  }
+  .cut input::-webkit-slider-thumb {
+    appearance: none;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--handle-arrows) center / 1.75rem no-repeat var(--tan);
+    transition: scale var(--dur-4) var(--ease-spring);
+  }
+  .cut input::-moz-range-thumb {
+    box-sizing: border-box;
+    inline-size: var(--thumb);
+    block-size: var(--thumb);
+    border: 3px solid var(--ink);
+    border-radius: 50%;
+    background: var(--handle-arrows) center / 1.75rem no-repeat var(--tan);
+    transition: scale var(--dur-4) var(--ease-spring);
+  }
+  .cut input {
+    --handle-arrows: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23161915' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'><path d='M3 16h26M9 9.500l-6.500 6.500 6.500 6.500M23 9.500l6.500 6.500-6.500 6.500'/></svg>");
+  }
+  @media (hover: hover) {
+    .cut input:hover::-webkit-slider-thumb {
+      scale: 1.08;
     }
-    .intro > :nth-child(2) {
-      animation-delay: 60ms;
-    }
-    .intro > :nth-child(3) {
-      animation-delay: 120ms;
+    .cut input:hover::-moz-range-thumb {
+      scale: 1.08;
     }
   }
-  @keyframes hero-rise {
+  .cut input:active::-webkit-slider-thumb {
+    scale: 0.94;
+  }
+  .cut input:active::-moz-range-thumb {
+    scale: 0.94;
+  }
+  .cut input:focus-visible::-webkit-slider-thumb {
+    outline: 3px solid var(--tan);
+    outline-offset: 3px;
+  }
+  .cut input:focus-visible::-moz-range-thumb {
+    outline: 3px solid var(--tan);
+    outline-offset: 3px;
+  }
+
+  /* The hint sits left of the handle, on the finished side, and leaves once it was used. */
+  .hint {
+    position: absolute;
+    inset-block-end: 1.25rem;
+    inset-inline-end: calc(100% - var(--seam) + 2.6rem);
+    display: flex;
+    align-items: center;
+    block-size: var(--thumb);
+    font-weight: 500;
+    white-space: nowrap;
+    pointer-events: none;
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+  .hero[data-touched] .hint {
+    opacity: 0;
+  }
+
+  /* ── Opening moment: the seam arrives from the right edge, once. ── */
+  @media (prefers-reduced-motion: no-preference) {
+    .hero:not([data-touched]) {
+      animation: cut-open var(--dur-4) var(--ease-out) 350ms backwards;
+    }
+  }
+  @keyframes cut-open {
     from {
-      opacity: 0;
-      translate: 0 0.75rem;
+      --cut: 104;
     }
   }
 </style>

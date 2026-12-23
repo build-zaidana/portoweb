@@ -1,40 +1,31 @@
 ---
 /**
- * Home. Sections deliberately differ in shape (CLAUDE.md "ritme yang bervariasi"):
- *   hero (split + sky) → story (one narrow scroll-revealed paragraph) → projects (grid ending in a
- *   progressive blur) → writing (asymmetric: sticky intro + notched cards) → currently (calm cards)
- *   → closing moment in the footer.
- * Copy is draft until Phase 4.
+ * Home. Reads top to bottom as one thing being opened up:
+ *   hero (a page cut open) → story (the one scroll-revealed paragraph) → what's on the desk now
+ *   (sentence + swipeable stack) → projects (full-bleed color bands) → writing (notched cards)
+ *   → newsletter → footer (the inside layer again).
  */
 import Newsletter from "../components/Newsletter.astro";
-import BaseLayout from "../layouts/BaseLayout.astro";
-import Hero from "../components/home/Hero.astro";
-import StoryReveal from "../components/home/StoryReveal.astro";
-import ProjectCard from "../components/cards/ProjectCard.astro";
+import ProjectBand from "../components/ProjectBand.astro";
 import WritingCard from "../components/cards/WritingCard.astro";
-import CalmCard from "../components/cards/CalmCard.astro";
+import Hero from "../components/home/Hero.astro";
+import HeroStack from "../components/home/HeroStack.astro";
+import StoryReveal from "../components/home/StoryReveal.astro";
 import Button from "../components/ui/Button.astro";
-import ProgressiveFade from "../components/ui/ProgressiveFade.astro";
 import SampleBadge from "../components/ui/SampleBadge.astro";
-import SketchIcon from "../components/ui/SketchIcon.astro";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { getProjects, getWriting } from "../lib/content";
 import { getHeroCards } from "../lib/hero";
-import { getLatestNow, getProjects, getWriting } from "../lib/content";
-import { formatMonth, isoDate } from "../lib/format";
-import { siteProgress } from "../lib/site";
 
-const [heroCards, projects, writing, now] = await Promise.all([
-  getHeroCards(),
-  getProjects(),
-  getWriting(),
-  getLatestNow(),
-]);
+const [cards, projects, writing] = await Promise.all([getHeroCards(), getProjects(), getWriting()]);
 const shownProjects = projects.slice(0, 3);
 const [featuredPost, ...morePosts] = writing;
 const tones = ["sage", "ink"] as const;
+const first = cards[0];
 ---
 
-<BaseLayout closing>
-  <Hero cards={heroCards} />
+<BaseLayout field="sage" closing>
+  <Hero />
 
   <!-- Story: the single scroll-driven reveal on the site. -->
   <section class="story-section wrap" aria-label="In short">
@@ -51,9 +42,26 @@ const tones = ["sage", "ink"] as const;
     />
   </section>
 
+  <!-- On the desk: the sentence follows the front card of the stack. -->
+  <section class="desk wrap" aria-label="Right now">
+    {first && (
+      <p class="phrase" data-hero-phrase aria-live="polite">
+        Right now I'm <span data-phrase-verb>{first.verb}</span>{" "}
+        <span class="phrase-text" data-phrase-text>
+          {first.phrase}
+        </span>
+        .{/* Sample content is labeled here too, so the sentence never states a placeholder as fact. */}
+        <span class="phrase-sample" data-phrase-sample hidden={!first.sample}>
+          <SampleBadge />
+        </span>
+      </p>
+    )}
+    <HeroStack cards={cards} />
+  </section>
+
   {shownProjects.length > 0 && (
-    <section class="projects wrap" aria-labelledby="projects-title">
-      <div class="section-head">
+    <section aria-labelledby="projects-title">
+      <div class="section-head wrap">
         <h2 id="projects-title" class="section-title">
           Things I'm building
         </h2>
@@ -61,17 +69,13 @@ const tones = ["sage", "ink"] as const;
           Things I've built or plan to build. Each write-up covers the problem, my approach, and what I
           learned.
         </p>
-      </div>
-      <ProgressiveFade height="38%">
-        <div class="project-grid">
-          {shownProjects.map((project) => (
-            <ProjectCard project={project} headingLevel={3} />
-          ))}
-        </div>
-        <Button slot="action" variant="glass" href="/projects">
+        <Button variant="secondary" href="/projects">
           See all projects
         </Button>
-      </ProgressiveFade>
+      </div>
+      {shownProjects.map((project) => (
+        <ProjectBand project={project} headingLevel={3} />
+      ))}
     </section>
   )}
 
@@ -95,107 +99,92 @@ const tones = ["sage", "ink"] as const;
     </section>
   )}
 
-  {now && (
-    <section class="currently wrap" aria-labelledby="currently-title">
-      <div class="currently-head">
-        <h2 id="currently-title" class="section-title">
-          Currently
-        </h2>
-        <p class="updated">
-          Updated <time datetime={isoDate(now.data.month)}>{formatMonth(now.data.month)}</time>
-          {now.data.sample && <SampleBadge />}
-        </p>
-      </div>
-      <div class="currently-grid">
-        {now.data.building[0] && (
-          <CalmCard>
-            <Fragment slot="label">
-              <SketchIcon name="build" size={18} /> Building
-            </Fragment>
-            <h3>{now.data.building[0]}</h3>
-            <div slot="art" class="mini-list" aria-hidden="true">
-              {siteProgress.map((step) => (
-                <span class="mini-row">
-                  <i class:list={{ done: step.done }} />
-                  {step.label}
-                </span>
-              ))}
-            </div>
-          </CalmCard>
-        )}
-        <CalmCard>
-          <Fragment slot="label">
-            <SketchIcon name="book" size={18} /> Learning
-          </Fragment>
-          <h3>{now.data.learning[0]}</h3>
-          {now.data.learning[1] && <p>Also: {now.data.learning[1]}</p>}
-          <Button slot="action" variant="secondary" href="/now">
-            What I'm doing now
-          </Button>
-        </CalmCard>
-      </div>
-    </section>
-  )}
-
   <div class="subscribe wrap">
     <Newsletter />
   </div>
 </BaseLayout>
 
 <style>
-  .subscribe {
-    padding-block: clamp(2rem, 1.5rem + 3vw, 4rem) clamp(3rem, 2rem + 4vw, 6rem);
-  }
   .section-lead {
     max-inline-size: 42ch;
-    margin-block-start: 0.75rem;
     color: var(--ink-soft);
   }
 
-  /* ── Story: narrow, offset to the right of center ── */
+  /* ── Story: offset to the right, so the page doesn't march down one edge ── */
   .story-section {
-    padding-block: clamp(3rem, 2rem + 5vw, 7rem);
+    padding-block: clamp(5rem, 3rem + 8vw, 10rem) clamp(4rem, 2rem + 6vw, 8rem);
   }
   .story-section :global(.story) {
-    max-inline-size: 30ch;
+    max-inline-size: 26ch;
   }
   @media (min-width: 64rem) {
     .story-section :global(.story) {
-      margin-inline-start: 16.666%;
+      margin-inline-start: 33.333%;
     }
   }
 
-  /* ── Projects: header left, grid, blur at the end ── */
-  .projects {
-    padding-block-start: clamp(2rem, 1rem + 3vw, 4rem);
+  /* ── On the desk ── */
+  .desk {
+    display: grid;
+    gap: 3rem;
+    align-items: center;
+    padding-block-end: clamp(5rem, 3rem + 6vw, 9rem);
   }
+  @media (min-width: 64rem) {
+    .desk {
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+      gap: 4rem;
+    }
+  }
+  .phrase {
+    max-inline-size: 15ch;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1.2rem + 4.8vw, 5.5rem);
+    font-weight: 800;
+    font-stretch: 72%;
+    line-height: 0.98;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+    transition:
+      opacity var(--dur-2) var(--ease-out),
+      font-stretch var(--dur-3) var(--ease-out);
+  }
+  /* The longest phrase takes four lines; reserving them keeps the page still while cards change. */
+  @media (min-width: 64rem) {
+    .phrase {
+      min-block-size: 4.9em;
+    }
+  }
+  /* The sentence squeezes shut and opens again when the front card changes (HeroStack). */
+  .phrase.is-changing {
+    opacity: 0;
+    font-stretch: 50%;
+  }
+  .phrase-sample {
+    display: inline-block;
+    margin-inline-start: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-stretch: 100%;
+    letter-spacing: 0;
+    line-height: 1;
+    vertical-align: middle;
+  }
+  .phrase-sample[hidden] {
+    display: none;
+  }
+
+  /* ── Projects ── */
   .section-head {
     display: grid;
-    gap: 0.25rem;
-    margin-block-end: 2.5rem;
+    justify-items: start;
+    gap: 1rem 2rem;
+    padding-block-end: 2.5rem;
   }
   @media (min-width: 64rem) {
     .section-head {
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1.5fr 1fr auto;
       align-items: end;
-    }
-    .section-head .section-lead {
-      justify-self: end;
-    }
-  }
-  .project-grid {
-    display: grid;
-    gap: 1rem;
-    padding-block-end: 1rem;
-  }
-  @media (min-width: 48rem) {
-    .project-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  @media (min-width: 72rem) {
-    .project-grid {
-      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 
@@ -212,9 +201,12 @@ const tones = ["sage", "ink"] as const;
     }
     .writing-intro {
       position: sticky;
-      inset-block-start: 7rem;
+      inset-block-start: 3rem;
       align-self: start;
     }
+  }
+  .writing-intro .section-lead {
+    margin-block-start: 0.75rem;
   }
   .writing-intro .link {
     display: inline-flex;
@@ -235,57 +227,7 @@ const tones = ["sage", "ink"] as const;
     }
   }
 
-  /* ── Currently: calm cards (letters) ── */
-  .currently {
-    padding-block-start: clamp(5rem, 4rem + 4vw, 8rem);
-  }
-  .currently-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 2rem;
-    margin-block-end: 2rem;
-  }
-  .updated {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    color: var(--ink-soft);
-    font-size: var(--text-step--1);
-  }
-  .currently-grid {
-    display: grid;
-    gap: 1rem;
-  }
-  @media (min-width: 48rem) {
-    .currently-grid {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .mini-list {
-    display: grid;
-    gap: 0.5rem;
-    inline-size: min(100%, 17rem);
-    padding: 0.875rem;
-    border-radius: var(--radius-md);
-    background-color: var(--surface-raised);
-    box-shadow: var(--shadow-lift);
-    font-size: var(--text-step--1);
-  }
-  .mini-row {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  .mini-row i {
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
-    border-radius: 0.25rem;
-    border: 1.5px solid var(--line-strong);
-  }
-  .mini-row i.done {
-    border-color: var(--sage);
-    background-color: var(--sage);
+  .subscribe {
+    padding-block: clamp(4rem, 3rem + 4vw, 7rem);
   }
 </style>

@@ -103,12 +103,9 @@ function highlight(code: string): string {
   )}
   {card.kind === "site" && (
     <div class="mini-site">
-      <div class="ms-sky">
-        <span />
-        <span />
-        <span />
-      </div>
-      <p class="ms-line">Learning to build software…</p>
+      {/* A tiny copy of the hero: finished on the left, opened on the right. */}
+      <p class="ms-line">I take software apart</p>
+      <p class="ms-line ms-open">I take software apart</p>
     </div>
   )}
 </div>
@@ -161,7 +158,7 @@ function highlight(code: string): string {
   .title {
     flex-shrink: 0;
     margin-block-start: 0.2rem;
-    font-size: 1.75rem;
+    font-size: 1.5rem;
     line-height: 1.05;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -170,7 +167,7 @@ function highlight(code: string): string {
   }
   @media (max-width: 29.99rem) {
     .title {
-      font-size: 1.5rem;
+      font-size: 1.3rem;
     }
   }
   .card-link {
@@ -218,8 +215,8 @@ function highlight(code: string): string {
     .quiz {
       padding: 0.65rem 0.75rem;
     }
-    .ms-sky {
-      block-size: 4.5rem;
+    .ms-line {
+      font-size: 1.5rem;
     }
     .note {
       font-size: 1.15rem;
@@ -350,44 +347,25 @@ function highlight(code: string): string {
 
   .mini-site {
     display: grid;
-    gap: 0.45rem;
-    padding: 0.6rem;
-    background-color: var(--paper);
-  }
-  .ms-sky {
-    position: relative;
-    block-size: 6.25rem;
-    border-radius: 0.6rem;
-    background: linear-gradient(var(--sky-top), var(--sky-bottom));
+    background-color: var(--field-sage);
     overflow: hidden;
   }
-  .ms-sky span {
-    position: absolute;
-    inset-block-start: 1.3rem;
-    inset-inline-start: 42%;
-    inline-size: 3rem;
-    block-size: 4rem;
-    border-radius: 0.55rem;
-    background-color: var(--surface-raised);
-    border: 1px solid var(--line);
-  }
-  .ms-sky span:nth-child(1) {
-    rotate: 10deg;
-    translate: 1rem 0;
-    opacity: 0.6;
-  }
-  .ms-sky span:nth-child(2) {
-    rotate: 4deg;
-    translate: 0.5rem 0;
-    opacity: 0.8;
-  }
-  .ms-sky span:nth-child(3) {
-    rotate: -4deg;
-  }
   .ms-line {
+    grid-area: 1 / 1;
+    padding: 0.9rem 0.8rem;
     font-family: var(--font-display);
-    font-size: 1.125rem;
-    line-height: 1;
+    font-size: 1.9rem;
+    font-weight: 800;
+    font-stretch: 78%;
+    letter-spacing: -0.02em;
+    line-height: 0.92;
+  }
+  .ms-open {
+    background-color: var(--inside);
+    color: var(--inside);
+    -webkit-text-stroke: 2px var(--on-inside);
+    paint-order: stroke fill;
+    clip-path: inset(0 0 0 58%);
   }
 
   /* ── Checklist (site progress, other things being learned) ── */

@@ -1,0 +1,32 @@
+---
+/**
+ * A page name set as wide as the page. `em` is the word's measured width in em at the given
+ * stretch (weight 800), so the font size that fills the row follows from it.
+ */
+interface Props {
+  id: string;
+  text: string;
+  em: number;
+  stretch?: number;
+}
+const { id, text, em, stretch = 150 } = Astro.props;
+---
+
+<div class="stretch-box">
+  <h1 id={id} class="stretch-title" style={`--em: ${em * 0.985}; font-stretch: ${stretch}%`}>
+    {text}
+  </h1>
+</div>
+
+<style>
+  .stretch-box {
+    container-type: inline-size;
+  }
+  .stretch-title {
+    margin-inline-start: -0.035em; /* optical: the first stem lines up with the text below */
+    font-size: calc(100cqi / var(--em));
+    font-weight: 800;
+    line-height: 0.95;
+    white-space: nowrap;
+  }
+</style>

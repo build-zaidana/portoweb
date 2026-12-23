@@ -1,0 +1,214 @@
+---
+/**
+ * One project as a full-bleed band of its own color. The title sits condensed; on hover or
+ * keyboard focus it stretches to fill the row (user-triggered, the site's one hover idea).
+ * The whole band is clickable through a single real link, the title.
+ * Used on Home and /projects.
+ */
+import type { CollectionEntry } from "astro:content";
+import { formatMonth, isoDate } from "../lib/format";
+import { fitStretch } from "../lib/stretch";
+import ProjectArt from "./cards/ProjectArt.astro";
+import SampleBadge from "./ui/SampleBadge.astro";
+import SketchIcon from "./ui/SketchIcon.astro";
+import StatusChip from "./ui/StatusChip.astro";
+
+interface Props {
+  project: CollectionEntry<"projects">;
+  headingLevel?: 2 | 3;
+  /** Show the drawing and the dates (the /projects page). Home keeps the short version. */
+  detailed?: boolean;
+}
+const { project, headingLevel = 3, detailed = false } = Astro.props;
+const { title, summary, status, stack, tint, art, startedAt, updatedAt, sample } = project.data;
+const Heading = `h${headingLevel}` as const;
+
+/** The title is set at row width / 13, so a full row is 13em. Longer titles wrap instead of stretching. */
+const ROW_EM = 13;
+const oneLine = title.length <= 34;
+const rest = oneLine ? 58 : 62;
+const open = oneLine ? Math.max(rest, fitStretch(title, ROW_EM, rest, 130)) : rest;
+---
+
+<article
+  class:list={["project-band", { detailed, "one-line": oneLine }]}
+  data-tint={tint}
+  style={`--rest: ${rest}%; --open: ${open}%; --row: ${ROW_EM}`}
+>
+  <div class="wrap inner">
+    <div class="title-box">
+      <Heading
+        class="title vt-morph"
+        transition:name={`project-title-${project.id}`}
+        transition:animate="initial"
+      >
+        <a href={`/projects/${project.id}`} class="stretched">
+          {title}
+        </a>
+      </Heading>
+    </div>
+    <div class="details">
+      <div class="state">
+        <StatusChip status={status} />
+        {sample && <SampleBadge />}
+      </div>
+      <p class="summary">{summary}</p>
+      <dl class="facts">
+        <div>
+          <dt>Stack</dt>
+          <dd>{stack.join(", ")}</dd>
+        </div>
+        {detailed && (
+          <div>
+            <dt>{updatedAt ? "Updated" : status === "idea" ? "Added" : "Started"}</dt>
+            <dd>
+              <time datetime={isoDate(updatedAt ?? startedAt)}>{formatMonth(updatedAt ?? startedAt)}</time>
+            </dd>
+          </div>
+        )}
+      </dl>
+      {detailed ? (
+        <div
+          class="art-frame vt-morph"
+          transition:name={`project-art-${project.id}`}
+          transition:animate="initial"
+        >
+          <ProjectArt variant={art} />
+        </div>
+      ) : (
+        <span class="arrow" aria-hidden="true">
+          <SketchIcon name="arrow" size={44} />
+        </span>
+      )}
+    </div>
+  </div>
+</article>
+
+<style>
+  .project-band {
+    --band: var(--sage);
+    position: relative;
+    background-color: var(--band);
+    color: var(--on-fill);
+    --badge-fg: var(--on-fill);
+    --badge-line: var(--on-fill);
+  }
+  .project-band[data-tint="sky"] {
+    --band: var(--sky);
+  }
+  .project-band[data-tint="tan"] {
+    --band: var(--tan);
+  }
+  .inner {
+    display: grid;
+    gap: 1.25rem;
+    padding-block: clamp(1.75rem, 1.2rem + 2vw, 3rem);
+  }
+  .title-box {
+    container-type: inline-size;
+  }
+  .title {
+    font-size: clamp(2.5rem, 13cqi, 5rem);
+    font-weight: 800;
+    font-stretch: var(--rest);
+    line-height: 0.95;
+    letter-spacing: -0.01em;
+    word-spacing: 0.06em;
+    transition: font-stretch var(--dur-4) var(--ease-out);
+  }
+  .stretched {
+    color: inherit;
+    text-decoration: none;
+  }
+  .stretched::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+  .stretched:focus-visible {
+    outline: none;
+  }
+  .project-band:has(.stretched:focus-visible) {
+    outline: 3px solid var(--on-fill);
+    outline-offset: -8px;
+  }
+
+  .details {
+    display: grid;
+    gap: 1rem;
+  }
+  .state {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .summary {
+    max-inline-size: 44ch;
+    font-size: var(--text-step-1);
+    line-height: 1.4;
+  }
+  .facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 2rem;
+    font-size: var(--text-step--1);
+  }
+  .facts dd {
+    font-weight: 600;
+  }
+  .arrow {
+    display: none;
+  }
+  .art-frame {
+    position: relative;
+    display: flex;
+    block-size: 11rem;
+    overflow: hidden;
+    color: var(--ink);
+    margin-block-end: calc(
+      -1 * clamp(1.75rem, 1.2rem + 2vw, 3rem)
+    ); /* the drawing rises from the band's edge */
+  }
+
+  @media (min-width: 64rem) {
+    .title {
+      font-size: calc(100cqi / var(--row));
+    }
+    .one-line .title {
+      white-space: nowrap;
+    }
+    .details {
+      grid-template-columns: 7rem minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr);
+      gap: 2rem;
+      align-items: start;
+    }
+    .facts {
+      display: grid;
+    }
+    .arrow {
+      display: block;
+      justify-self: end;
+      transition: translate var(--dur-4) var(--ease-spring);
+    }
+    .detailed .details {
+      grid-template-columns: 7rem minmax(0, 1.3fr) minmax(0, 0.8fr) minmax(0, 1.4fr);
+    }
+    .art-frame {
+      block-size: 13rem;
+    }
+    @media (hover: hover) {
+      .project-band:hover .arrow {
+        translate: 0.6rem 0;
+      }
+    }
+    .project-band:is(:hover, :focus-within) .title {
+      font-stretch: var(--open);
+    }
+  }
+  .project-band:active .title {
+    font-stretch: var(--rest);
+    transition-duration: var(--dur-1);
+  }
+</style>

@@ -30,7 +30,7 @@ const { Content, headings } = await render(project);
 const outline = headings.filter((heading) => heading.depth === 2);
 ---
 
-<BaseLayout title={title} description={summary} ogType="article">
+<BaseLayout title={title} description={summary} ogType="article" field={project.data.tint}>
   <header class="head wrap">
     <BackLink href="/projects">All projects</BackLink>
     <div class="meta">
@@ -203,7 +203,7 @@ const outline = headings.filter((heading) => heading.depth === 2);
     }
     .toc {
       position: sticky;
-      inset-block-start: 7rem;
+      inset-block-start: 2rem;
       align-self: start;
     }
   }
@@ -277,6 +277,8 @@ const outline = headings.filter((heading) => heading.depth === 2);
   }
   .next-title {
     font-family: var(--font-display);
+    font-weight: 750;
+    font-stretch: 88%;
     font-size: var(--text-step-3);
     line-height: var(--text-step-3--line-height);
   }

@@ -9,9 +9,8 @@ import Button from "../components/ui/Button.astro";
 import StatusChip from "../components/ui/StatusChip.astro";
 import SampleBadge from "../components/ui/SampleBadge.astro";
 import SketchIcon, { type IconName } from "../components/ui/SketchIcon.astro";
-import ProjectCard from "../components/cards/ProjectCard.astro";
+import ProjectBand from "../components/ProjectBand.astro";
 import WritingCard from "../components/cards/WritingCard.astro";
-import CalmCard from "../components/cards/CalmCard.astro";
 import ThemeToggle from "../components/ThemeToggle.astro";
 import { getProjects, getWriting } from "../lib/content";
 import { AA_TEXT, TEXT_PAIRS, checkPairs, parsePalette } from "../lib/contrast";
@@ -31,19 +30,29 @@ interface Swatch {
 }
 const swatchGroups: { title: string; note: string; swatches: Swatch[] }[] = [
   {
+    title: "Fields",
+    note: "Every page is painted in one flat color. Long reading stays on the plain field.",
+    swatches: [
+      { token: "field-sage", role: "Home, About" },
+      { token: "field-sky", role: "Projects, Contact" },
+      { token: "field-tan", role: "Writing" },
+      { token: "inside", role: "Opened hero, footer" },
+    ],
+  },
+  {
     title: "Surfaces",
-    note: "Depth comes from tone steps. Dark mode never uses shadows.",
+    note: "The plain field and its steps. Dark mode never uses shadows.",
     swatches: [
       { token: "paper", role: "Page" },
       { token: "surface", role: "Calm cards" },
-      { token: "surface-raised", role: "Panels, nav" },
+      { token: "surface-raised", role: "Panels, form fields" },
       { token: "ink", role: "Text, primary button" },
       { token: "ink-soft", role: "Secondary text" },
     ],
   },
   {
     title: "Accents",
-    note: "Sage leads, sky supports, tan is for warm hover fills. Only --accent is used for text.",
+    note: "Full strength on project bands, always with dark text. Only --accent is used for text.",
     swatches: [
       { token: "accent", role: "Links, focus ring" },
       { token: "sage", role: "Surface, illustration" },
@@ -53,7 +62,7 @@ const swatchGroups: { title: string; note: string; swatches: Swatch[] }[] = [
   },
   {
     title: "Card tones",
-    note: "Each project gets one pastel. Writing cards move light → deep sage → charcoal.",
+    note: "Writing cards move light → deep sage → charcoal.",
     swatches: [
       { token: "tint-sage", role: "Hero card chip" },
       { token: "tint-sky", role: "Hero card chip" },
@@ -65,23 +74,28 @@ const swatchGroups: { title: string; note: string; swatches: Swatch[] }[] = [
 ];
 
 const typeScale = [
-  { token: "step-5", size: "56 → 128px", use: "Hero, footer wordmark", serif: true },
-  { token: "step-4", size: "44 → 76px", use: "Page titles", serif: true },
-  { token: "step-3", size: "32 → 44px", use: "Section titles", serif: true },
-  { token: "step-2", size: "30px", use: "Card titles", serif: true },
-  { token: "step-1", size: "20px", use: "Lead paragraphs", serif: false },
-  { token: "step-0", size: "17px", use: "Body", serif: false },
-  { token: "step--1", size: "14px", use: "Meta, captions, buttons", serif: false },
+  { token: "step-5", size: "52 → 128px", use: "The month on /now", display: true },
+  { token: "step-4", size: "40 → 84px", use: "Long page titles", display: true },
+  { token: "step-3", size: "32 → 44px", use: "Section titles", display: true },
+  { token: "step-2", size: "24px", use: "Card titles", display: true },
+  { token: "step-1", size: "20px", use: "Lead paragraphs", display: false },
+  { token: "step-0", size: "17px", use: "Body", display: false },
+  { token: "step--1", size: "14px", use: "Meta, captions, buttons", display: false },
 ];
+const widths = [50, 75, 100, 125, 150];
 
 const motion = [
   { token: "--dur-1", value: "150ms", use: "Press down, color change" },
   { token: "--dur-2", value: "240ms", use: "Hover color and shadow" },
   { token: "--dur-3", value: "320ms", use: "Open, close, underline, button fill" },
-  { token: "--dur-4", value: "400ms", use: "Lift, card travel, theme reveal, page enter" },
-  { token: "--ease-spring", value: "linear(…) spring, 4% overshoot", use: "Lift, press release, nav pill" },
+  {
+    token: "--dur-4",
+    value: "400ms",
+    use: "Lift, letters stretching, card travel, theme reveal, page enter",
+  },
+  { token: "--ease-spring", value: "linear(…) spring, 4% overshoot", use: "Lift, press release, header bar" },
   { token: "--ease-out", value: "cubic-bezier(.22, 1, .36, 1)", use: "Color, fades, page enter" },
-  { token: "--ease-in-out", value: "cubic-bezier(.65, 0, .35, 1)", use: "Theme reveal, glass sheen" },
+  { token: "--ease-in-out", value: "cubic-bezier(.65, 0, .35, 1)", use: "Theme reveal" },
 ];
 
 const icons: IconName[] = ["arrow", "build", "spark", "book", "cloud"];
@@ -120,7 +134,7 @@ const sections = [
 
     <div class="content">
       <header class="intro">
-        <h1 class="font-display text-step-4">Styleguide</h1>
+        <h1 class="page-title">Styleguide</h1>
         <p class="lead">
           What this site is made of. Every text color below is checked against WCAG AA in light and dark,
           using the same CSS the pages use.
@@ -212,8 +226,10 @@ const sections = [
         </h2>
         <div class="families">
           <div>
-            <p class="family-sample font-display">Instrument Serif</p>
-            <p class="family-note">Headlines only, 32px and up. One weight, regular.</p>
+            <p class="family-sample font-display">Anybody</p>
+            <p class="family-note">
+              Headlines and navigation. One file, stretched between 50% and 150% width.
+            </p>
           </div>
           <div>
             <p class="family-sample font-sans">General Sans</p>
@@ -225,6 +241,14 @@ const sections = [
           </div>
         </div>
 
+        <ul class="widths" role="list" aria-label="The width axis">
+          {widths.map((width) => (
+            <li style={`font-stretch: ${width}%`}>
+              apart <code>{width}%</code>
+            </li>
+          ))}
+        </ul>
+
         <ol class="scale" role="list">
           {typeScale.map((step) => (
             <li>
@@ -234,10 +258,10 @@ const sections = [
                 <span>{step.use}</span>
               </span>
               <span
-                class:list={["scale-sample", { "font-display": step.serif }]}
+                class:list={["scale-sample", { "font-display": step.display }]}
                 style={`font-size: var(--text-${step.token}); line-height: var(--text-${step.token}--line-height)`}
               >
-                Learning to build software that helps people
+                I take software apart to see how it works
               </span>
             </li>
           ))}
@@ -262,13 +286,11 @@ const sections = [
           Buttons & links
         </h2>
         <p class="section-note">
-          One primary action per screen. Glass is reserved for the hero and nav CTA. Hover, press, and Tab
-          through them to see each state.
+          One primary action per screen. Hover, press, and Tab through them to see each state.
         </p>
         <div class="demo-row">
           <Button variant="primary">Read the case study</Button>
           <Button variant="secondary">See all projects</Button>
-          <Button variant="glass">Let's talk</Button>
         </div>
         <div class="demo-row">
           <Button variant="primary" size="lg">
@@ -276,9 +298,6 @@ const sections = [
           </Button>
           <Button variant="secondary" size="lg">
             Subscribe
-          </Button>
-          <Button variant="glass" size="lg">
-            Get in touch
           </Button>
         </div>
         <p class="measure">
@@ -312,15 +331,14 @@ const sections = [
           Cards
         </h2>
         <p class="section-note">
-          Three card styles, one per section type. They share padding, chip, and type rules and only differ in
-          surface and shape.
+          Projects are full-bleed bands, writing gets notched cards. One style per section, never mixed.
         </p>
 
-        <h3 class="sub-title">Projects: pastel with a tilted illustration</h3>
+        <h3 class="sub-title">Projects: a band whose title stretches on hover and focus</h3>
         {projects.length > 0 ? (
-          <div class="grid-3">
+          <div class="bands">
             {projects.map((project) => (
-              <ProjectCard project={project} headingLevel={3} />
+              <ProjectBand project={project} headingLevel={3} />
             ))}
           </div>
         ) : (
@@ -339,45 +357,6 @@ const sections = [
         ) : (
           <p class="empty">No articles in this build. Samples appear in development builds only.</p>
         )}
-
-        <h3 class="sub-title">Now and About: calm</h3>
-        <div class="grid-2">
-          <CalmCard>
-            <Fragment slot="label">
-              <SketchIcon name="build" size={18} /> Building
-            </Fragment>
-            <h4>This website, one phase at a time</h4>
-            <p>Foundations are done. The home page and the card stack come next.</p>
-            <div slot="art" class="mini-ui" aria-hidden="true">
-              <span class="mini-row">
-                <i class="done"></i>Tokens and themes
-              </span>
-              <span class="mini-row">
-                <i class="done"></i>Content collections
-              </span>
-              <span class="mini-row">
-                <i></i>Home and About
-              </span>
-            </div>
-            <Button slot="action" variant="secondary" href="/now">
-              What I'm doing now
-            </Button>
-          </CalmCard>
-          <CalmCard>
-            <Fragment slot="label">
-              <SketchIcon name="book" size={18} /> Learning
-            </Fragment>
-            <h4>TypeScript generics</h4>
-            <p>Rewriting old JavaScript exercises with types, one function at a time.</p>
-            <pre
-              slot="art"
-              class="mini-code"
-              aria-label="Code example"
-            ><code>function last&lt;T&gt;(list: T[]) {'{'}
-  return list.at(-1);
-{'}'}</code></pre>
-          </CalmCard>
-        </div>
       </section>
 
       <!-- ── Icons ──────────────────────────────────────────── -->
@@ -407,9 +386,9 @@ const sections = [
           Motion
         </h2>
         <p class="section-note">
-          Motion answers what you do: hover lifts on a spring, press settles, the new theme spreads from the
-          switch, and pages glide in while the header stays still. Only two moments move by themselves (the
-          hero card stack and the footer). With reduced motion on, every duration becomes 0.
+          Motion answers what you do: letters stretch on hover, press settles, the new theme spreads from the
+          switch, and pages glide in. Only two moments move by themselves, once each: the seam opening in the
+          hero and the name settling in the footer. With reduced motion on, every duration becomes 0.
         </p>
         <dl class="motion-list">
           {motion.map((m) => (
@@ -629,6 +608,26 @@ const sections = [
       grid-template-columns: repeat(3, 1fr);
     }
   }
+  .family-sample.font-display,
+  .scale-sample.font-display {
+    font-weight: 750;
+    font-stretch: 88%;
+    letter-spacing: -0.02em;
+  }
+  .widths {
+    display: grid;
+    margin-block: 2rem;
+    font-family: var(--font-display);
+    font-size: clamp(2.5rem, 1rem + 6vw, 5.5rem);
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+  .widths code {
+    font-size: var(--text-step--1);
+    font-weight: 400;
+    letter-spacing: 0;
+  }
   .family-sample {
     font-size: 2rem;
     line-height: 1.1;
@@ -688,20 +687,6 @@ const sections = [
     gap: 0.75rem;
     margin-block-end: 1.25rem;
   }
-  .grid-3 {
-    display: grid;
-    gap: 1rem;
-  }
-  @media (min-width: 48rem) {
-    .grid-3 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
-  @media (min-width: 72rem) {
-    .grid-3 {
-      grid-template-columns: repeat(3, 1fr);
-    }
-  }
   .writing-grid {
     display: grid;
     gap: 1rem;
@@ -715,51 +700,8 @@ const sections = [
       grid-row: span 2;
     }
   }
-  .grid-2 {
-    display: grid;
-    gap: 1rem;
-  }
-  @media (min-width: 48rem) {
-    .grid-2 {
-      grid-template-columns: repeat(2, 1fr);
-    }
-  }
 
   /* Mini-UI inside calm cards (letters.app) */
-  .mini-ui {
-    display: grid;
-    gap: 0.5rem;
-    inline-size: min(100%, 17rem);
-    padding: 0.875rem;
-    border-radius: var(--radius-md);
-    background-color: var(--surface-raised);
-    box-shadow: var(--shadow-lift);
-    font-size: var(--text-step--1);
-  }
-  .mini-row {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-  .mini-row i {
-    inline-size: 0.875rem;
-    block-size: 0.875rem;
-    border-radius: 0.25rem;
-    border: 1.5px solid var(--line-strong);
-  }
-  .mini-row i.done {
-    border-color: var(--sage);
-    background-color: var(--sage);
-  }
-  .mini-code {
-    inline-size: min(100%, 20rem);
-    padding: 0.875rem 1rem;
-    border-radius: var(--radius-md);
-    background-color: var(--surface-raised);
-    font-size: 0.8125rem;
-    line-height: 1.55;
-    overflow-x: auto;
-  }
 
   /* ── Icons ── */
   .icon-row {

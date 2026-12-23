@@ -1,0 +1,253 @@
+---
+/**
+ * One face of the hero. Hero.astro renders it twice in the same place:
+ *   finished: the page as a visitor uses it
+ *   inside:   the same layout with its finish removed (outlines, tag names, plain-word notes)
+ * Both must lay out identically, so notes and tags are absolutely positioned and never
+ * take up space. The inside copy is inert and hidden from assistive tech (see Hero.astro).
+ */
+import { contactHref, profile } from "../../lib/site";
+import Button from "../ui/Button.astro";
+
+interface Props {
+  inside?: boolean;
+}
+const { inside = false } = Astro.props;
+const Heading = inside ? "p" : "h1";
+/** Tag names are drawn from data attributes, so they exist only as decoration on the inside copy. */
+const tag = (name: string) => (inside ? { "data-tag": name } : {});
+---
+
+<div class:list={["face", { inside }]}>
+  <p class="who part" {...tag("<p>")}>
+    I'm Zaidana, a {profile.role} in {profile.country}, focused on fullstack and AI.
+  </p>
+
+  <div class="headline-box">
+    <Heading class="headline part" id={inside ? undefined : "hero-title"} {...tag("<h1>")}>
+      <span class="sr-only">I take software apart to see how it works.</span>
+      <span class="lines" aria-hidden="true">
+        <span class="line line-1">
+          <span class="seg seg-take">I take</span> <span class="seg seg-software">software</span>
+        </span>
+        <span class="line line-2">
+          {[..."apart"].map((letter) => (
+            <span>{letter}</span>
+          ))}
+        </span>
+        <span class="line line-3">
+          <span class="seg seg-see">to see how</span> <span class="seg seg-works">it works.</span>
+        </span>
+      </span>
+    </Heading>
+  </div>
+
+  <div class="foot">
+    <div class="actions part" {...tag("<a>")}>
+      <Button variant="primary" size="lg" href={contactHref}>
+        Let's talk
+      </Button>
+      <Button variant="secondary" size="lg" href="/projects">
+        See my projects
+      </Button>
+    </div>
+
+    <dl class="logistics part" {...tag("<dl>")}>
+      <div>
+        <dt class="sr-only">Looking for</dt>
+        <dd>Open to remote internships and junior roles</dd>
+      </div>
+      <div>
+        <dt class="sr-only">Time zone</dt>
+        <dd>Time zone: UTC+7 (WIB, Jakarta)</dd>
+      </div>
+      <div>
+        <dt class="sr-only">Code</dt>
+        <dd>
+          <a class="link" href={profile.github.href} target="_blank" rel="noopener">
+            {profile.github.label}
+            <span class="sr-only"> (opens in a new tab)</span>
+          </a>
+        </dd>
+      </div>
+    </dl>
+
+    {inside && (
+      <div class="notes">
+        <p>
+          <strong>The headline is one font file.</strong> Each line is stretched until it fills the row
+          <span data-measure hidden>
+            , and at your window size the letters are set at <b data-measure-size /> pixels
+          </span>
+          .
+        </p>
+        <p class="note-extra">
+          <strong>The buttons are links.</strong> They take you to another page, so the code says link, and
+          screen readers say it too.
+        </p>
+      </div>
+    )}
+  </div>
+</div>
+
+<style>
+  .face {
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: clamp(1.25rem, 3vh, 2.25rem);
+    inline-size: min(100% - 2 * var(--gutter), var(--page-max));
+    block-size: 100%;
+    margin-inline: auto;
+    padding-block: clamp(0.75rem, 2vh, 1.5rem) 6rem;
+  }
+  .part {
+    position: relative;
+  }
+  .who {
+    justify-self: start;
+    max-inline-size: 36ch;
+    font-size: var(--text-step-1);
+    line-height: 1.35;
+    font-weight: 500;
+  }
+
+  /* ── Headline: every line fills the row. Font size and stretch come from measured widths
+        (see lib/stretch.ts): 8.35em wide on large screens, 4.5em on small ones. ── */
+  .headline-box {
+    container-type: inline-size;
+    align-self: center;
+  }
+  .headline {
+    font-family: var(--font-display);
+    font-size: calc(100cqi / 4.5);
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 0.9;
+    white-space: nowrap;
+  }
+  .lines,
+  .line,
+  .seg {
+    display: block;
+  }
+  .seg-take {
+    font-stretch: 142%;
+  }
+  .seg-software {
+    font-stretch: 83%;
+  }
+  .seg-see {
+    font-stretch: 74.5%;
+  }
+  .seg-works {
+    font-stretch: 90.5%;
+  }
+  /* The word does what it says: its letters are pulled apart to the edges of the row. */
+  .line-2 {
+    display: flex;
+    justify-content: space-between;
+    font-stretch: 104%;
+  }
+  @media (min-width: 48rem) {
+    .headline {
+      font-size: calc(100cqi / 8.35);
+      line-height: 0.88;
+    }
+    .seg {
+      display: inline;
+      font-stretch: inherit;
+    }
+    .line-1 {
+      font-stretch: 95.5%;
+    }
+    .line-2 {
+      font-stretch: 150%;
+    }
+    .line-3 {
+      font-stretch: 74.5%;
+    }
+  }
+
+  .foot {
+    position: relative;
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+  .logistics {
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  @media (min-width: 64rem) {
+    .foot {
+      grid-template-columns: auto auto 1fr;
+      align-items: start;
+      gap: 2.5rem;
+    }
+  }
+
+  /* ── Inside: same boxes, no finish ── */
+  .inside .line {
+    color: var(--paper);
+    -webkit-text-stroke: 3px var(--ink);
+    paint-order: stroke fill;
+  }
+  .inside .part {
+    outline: 1px dashed var(--line-strong);
+    outline-offset: 0.35rem;
+  }
+  .inside [data-tag]::after {
+    content: attr(data-tag);
+    position: absolute;
+    inset-block-end: calc(100% + 0.35rem);
+    inset-inline-end: -0.35rem;
+    padding: 0.1rem 0.4rem;
+    background-color: var(--accent);
+    color: var(--paper);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    font-stretch: 100%;
+    letter-spacing: 0;
+    line-height: 1.4;
+    -webkit-text-stroke: 0;
+  }
+  .notes {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .notes {
+      position: absolute;
+      inset-block-start: 0;
+      inset-inline-end: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      inline-size: 32%;
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      color: var(--ink-soft);
+    }
+    .notes :is(strong, b) {
+      color: var(--ink);
+      font-weight: 600;
+    }
+    .notes strong {
+      display: block;
+      color: var(--accent);
+    }
+  }
+  @media (min-width: 64rem) and (max-width: 79.99rem) {
+    .notes {
+      grid-template-columns: 1fr;
+    }
+    .note-extra {
+      display: none;
+    }
+  }
+</style>

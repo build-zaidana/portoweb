@@ -1,15 +1,16 @@
 ---
 /**
- * Site footer + the closing moment (cosmos.so reference, pair of the hero).
+ * Site footer, the closing pair of the hero: the "inside" layer again, edge to edge.
  *
- * Every page: link row + the oversized "Zaidana" wordmark, cut off by the bottom edge.
- * With `closing` (Home): small cards from the hero scatter around a big "Let's talk" CTA.
- *   - The scatter plays ONCE when the section first enters the viewport (IntersectionObserver).
- *   - Afterwards the cards only drift a little with the pointer (user-triggered), and only
- *     while the section is on screen. No loops.
- *   - Reduced motion: cards sit still in their final places.
+ * The name fills the row. Its letters share one fixed amount of width: the ones near the
+ * pointer stretch and the others make room (user-triggered, math in lib/stretch.ts).
+ *   - Closing moment: when the name first scrolls into view, the evenly set letters settle
+ *     into their uneven resting widths, once.
+ *   - Reduced motion: the letters rest and do not follow the pointer.
+ * With `closing` (Home) a direct question and one button sit above the links.
  */
 import { contactHref, nav, profile, site } from "../lib/site";
+import { shareStretch } from "../lib/stretch";
 import Button from "./ui/Button.astro";
 
 interface Props {
@@ -18,64 +19,35 @@ interface Props {
 const { closing = false } = Astro.props;
 const year = new Date().getFullYear();
 
-/**
- * Floating card layout. x/y: final position in % of the section; r: rotation;
- * depth: 0 = far (small, blurred, faint) → 1 = near (sharp). Kept clear of the center.
- */
-const floaters = [
-  { x: 6, y: 14, r: -12, depth: 0.9, tint: "sky", w: 7.5 },
-  { x: 20, y: 62, r: 8, depth: 0.5, tint: "tan", w: 6 },
-  { x: 3, y: 78, r: 14, depth: 0.25, tint: "sage", w: 5 },
-  { x: 24, y: 6, r: 6, depth: 0.3, tint: "sage", w: 5 },
-  { x: 74, y: 8, r: 10, depth: 0.7, tint: "tan", w: 7 },
-  { x: 88, y: 40, r: -8, depth: 0.95, tint: "sage", w: 8 },
-  { x: 70, y: 70, r: -14, depth: 0.45, tint: "sky", w: 6 },
-  { x: 92, y: 82, r: 6, depth: 0.2, tint: "tan", w: 5 },
-  { x: 58, y: 88, r: 4, depth: 0.3, tint: "sage", w: 5 },
-  { x: 38, y: 90, r: -6, depth: 0.55, tint: "sky", w: 6 },
-] as const;
+/** The name is set at row width / 4.3, so its letters always add up to 4.3em. */
+const NAME_EM = 4.3;
+const REST_FOCUS = 0.06;
+const rest = shareStretch(site.name, REST_FOCUS, NAME_EM);
 ---
 
-<footer class="site-footer">
+<footer class="site-footer inverse">
   {closing && (
-    <section class="closing" data-closing aria-labelledby="closing-title">
-      <div class="floaters" aria-hidden="true">
-        {floaters.map((f, i) => (
-          <span
-            class="floater"
-            data-tint={f.tint}
-            style={`--x: ${f.x}%; --y: ${f.y}%; --r: ${f.r}deg; --depth: ${f.depth}; --w: ${f.w}rem; --i: ${i}`}
-          >
-            <i />
-            <i />
-          </span>
-        ))}
-      </div>
-      <div class="closing-inner">
-        <h2 id="closing-title" class="closing-title">
-          Hiring for a remote internship or junior role? Or just want to talk tech?
-        </h2>
-        <Button variant="primary" size="lg" href={contactHref} class="closing-cta">
-          Let's talk
-        </Button>
-      </div>
+    <section class="closing wrap" aria-labelledby="closing-title">
+      <h2 id="closing-title" class="closing-title">
+        Hiring for a remote internship or junior role? Or just want to talk tech?
+      </h2>
+      <Button variant="primary" size="lg" href={contactHref}>
+        Let's talk
+      </Button>
     </section>
   )}
 
   <div class="wrap links-row">
     <nav aria-label="Footer">
       <ul role="list">
-        {nav.map((item) => (
+        {[...nav, { label: "Contact", href: contactHref }].map((item) => (
           <li>
             <a href={item.href}>{item.label}</a>
           </li>
         ))}
         <li>
-          <a href={contactHref}>Contact</a>
-        </li>
-        <li>
           <a href={profile.github.href} target="_blank" rel="noopener">
-            GitHub
+            GitHub<span class="sr-only"> (opens in a new tab)</span>
           </a>
         </li>
         <li>
@@ -88,216 +60,140 @@ const floaters = [
     </p>
   </div>
 
-  <p class="wordmark" aria-hidden="true">
-    {site.name}
-  </p>
+  <div class="name-box wrap" aria-hidden="true">
+    <p
+      class="big-name"
+      data-big-name={site.name}
+      data-em={NAME_EM}
+      data-rest={REST_FOCUS}
+      style={`--em: ${NAME_EM}`}
+    >
+      {[...site.name].map((letter, i) => (
+        <span style={`--s: ${rest[i]}%`}>{letter}</span>
+      ))}
+    </p>
+  </div>
 </footer>
 
 <script>
-  function setupClosing() {
-    const section = document.querySelector<HTMLElement>("[data-closing]");
-    if (!section || section.dataset.bound) return;
-    section.dataset.bound = "true";
-    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduceMotion) {
-      section.classList.add("is-open");
-      return;
-    }
+  import { shareStretch } from "../lib/stretch";
 
-    let visible = false;
-    let frame = 0;
-    let mx = 0;
-    let my = 0;
+  function setupName() {
+    const name = document.querySelector<HTMLElement>("[data-big-name]");
+    if (!name || name.dataset.bound) return;
+    name.dataset.bound = "true";
 
+    // The name first scrolls into view: let the letters settle (once).
     const observer = new IntersectionObserver(
       ([entry]) => {
-        visible = Boolean(entry?.isIntersecting);
-        if (visible) section.classList.add("is-open"); // the scatter itself runs once (class stays)
+        if (!entry?.isIntersecting) return;
+        name.classList.add("is-seen");
+        observer.disconnect();
       },
-      { threshold: 0.25 },
+      { threshold: 0.35 },
     );
-    observer.observe(section);
-
-    // Pointer drift: only while on screen, batched to one update per frame.
-    section.addEventListener("pointermove", (event) => {
-      if (!visible || event.pointerType !== "mouse") return;
-      const box = section.getBoundingClientRect();
-      mx = ((event.clientX - box.left) / box.width) * 2 - 1;
-      my = ((event.clientY - box.top) / box.height) * 2 - 1;
-      if (frame) return;
-      frame = requestAnimationFrame(() => {
-        section.style.setProperty("--mx", mx.toFixed(3));
-        section.style.setProperty("--my", my.toFixed(3));
-        frame = 0;
-      });
-    });
-    section.addEventListener("pointerleave", () => {
-      section.style.setProperty("--mx", "0");
-      section.style.setProperty("--my", "0");
-    });
-
+    observer.observe(name);
     document.addEventListener("astro:before-swap", () => observer.disconnect(), { once: true });
-  }
 
-  document.addEventListener("astro:page-load", setupClosing);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const letters = Array.from(name.children) as HTMLElement[];
+    const word = name.dataset.bigName ?? "";
+    const total = Number(name.dataset.em);
+    let frame = 0;
+    let focus = Number(name.dataset.rest);
+
+    const apply = () => {
+      frame = 0;
+      shareStretch(word, focus, total).forEach((s, i) => letters[i]?.style.setProperty("--s", `${s}%`));
+    };
+    const follow = (event: PointerEvent) => {
+      const box = name.getBoundingClientRect();
+      focus = (event.clientX - box.left) / box.width;
+      frame ||= requestAnimationFrame(apply);
+    };
+    name.addEventListener("pointermove", follow);
+    name.addEventListener("pointerdown", follow);
+    // The letters keep the shape the visitor gave them: nothing moves after the pointer leaves.
+  }
+  document.addEventListener("astro:page-load", setupName);
 </script>
 
 <style>
   .site-footer {
-    position: relative;
-    margin-block-start: clamp(5rem, 4rem + 4vw, 8rem);
-    overflow: hidden;
-    color: var(--ink-soft);
+    overflow: clip;
     font-size: var(--text-step--1);
   }
 
-  /* ── Closing moment ─────────────────────────────────────── */
   .closing {
-    --mx: 0;
-    --my: 0;
-    position: relative;
     display: grid;
-    place-items: center;
-    min-block-size: clamp(28rem, 22rem + 18vw, 38rem);
-    padding: 4rem var(--gutter);
-  }
-  .closing-inner {
-    position: relative;
-    z-index: 1;
-    display: grid;
-    justify-items: center;
-    gap: 2rem;
-    max-inline-size: 36rem;
-    text-align: center;
+    justify-items: start;
+    gap: 2.5rem;
+    padding-block: clamp(4rem, 2rem + 8vw, 9rem) clamp(4rem, 2rem + 6vw, 7rem);
   }
   .closing-title {
-    font-size: var(--text-step-4);
-    line-height: var(--text-step-4--line-height);
-    color: var(--ink);
-  }
-  /* Oversized pill CTA (cosmos): the one big button on the page. */
-  .closing-inner :global(.closing-cta) {
-    min-block-size: 4rem;
-    padding-inline: 2.5rem;
-    font-size: var(--text-step-1);
+    max-inline-size: 19ch;
+    font-size: clamp(2.5rem, 1rem + 5.6vw, 6rem);
+    font-weight: 800;
+    font-stretch: 78%;
+    line-height: 0.96;
   }
 
-  .floaters {
-    position: absolute;
-    inset: 0;
-    pointer-events: none;
-  }
-  .floater {
-    --tone: var(--tint-sage);
-    position: absolute;
-    inset-inline-start: var(--x);
-    inset-block-start: var(--y);
-    display: grid;
-    align-content: start;
-    gap: 0.45rem;
-    inline-size: var(--w);
-    aspect-ratio: 4 / 3;
-    padding: 0.75rem;
-    border-radius: var(--radius-md);
-    background-color: var(--tone);
-    border: 1px solid var(--line);
-    box-shadow: 0 16px 30px -18px var(--shadow-tint);
-    /* Depth of field: far cards are smaller, softer, fainter. */
-    opacity: calc(0.35 + var(--depth) * 0.65);
-    filter: blur(calc((1 - var(--depth)) * 2.5px));
-    /* Resting place, plus a drift that follows the pointer (near cards move more). */
-    transform: rotate(var(--r)) scale(calc(0.75 + var(--depth) * 0.25));
-    translate: calc(var(--mx) * var(--depth) * 18px) calc(var(--my) * var(--depth) * 12px);
-    transition:
-      translate 600ms var(--ease-out),
-      transform var(--dur-4) var(--ease-spring),
-      opacity var(--dur-3) var(--ease-out);
-  }
-  .floater[data-tint="sky"] {
-    --tone: var(--tint-sky);
-  }
-  .floater[data-tint="tan"] {
-    --tone: var(--tint-tan);
-  }
-  .floater i {
-    display: block;
-    block-size: 0.35rem;
-    border-radius: 999px;
-    background-color: var(--line-strong);
-  }
-  .floater i:first-child {
-    inline-size: 70%;
-  }
-  .floater i:last-child {
-    inline-size: 45%;
-  }
-
-  /* Before the section is seen: cards wait, gathered near the CTA, invisible.
-     On first view they scatter out to their places, near cards last. */
-  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-    .closing:not(.is-open) .floater {
-      opacity: 0;
-      inset-inline-start: 45%;
-      inset-block-start: 45%;
-      transform: rotate(0deg) scale(0.5);
-    }
-    .closing.is-open .floater {
-      transition:
-        inset-inline-start var(--dur-4) var(--ease-out),
-        inset-block-start var(--dur-4) var(--ease-out),
-        transform var(--dur-4) var(--ease-spring),
-        opacity var(--dur-3) var(--ease-out),
-        translate 600ms var(--ease-out);
-      transition-delay: calc(var(--depth) * 220ms);
-    }
-  }
-
-  /* Fewer, smaller cards on phones so the CTA keeps room. */
-  @media (max-width: 47.99rem) {
-    .floater:nth-child(n + 7) {
-      display: none;
-    }
-    .floater {
-      inline-size: calc(var(--w) * 0.7);
-    }
-  }
-
-  /* ── Link row ───────────────────────────────────────────── */
   .links-row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1rem 2rem;
-    padding-block: 2rem 1rem;
-    border-block-start: 1px solid var(--line);
+    gap: 0.5rem 2rem;
+    padding-block: 2rem;
+    color: var(--ink-soft);
   }
   .links-row ul {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+    gap: 0 1.25rem;
   }
   .links-row a {
     display: inline-flex;
     align-items: center;
     min-block-size: 2.75rem;
-    color: var(--ink-soft);
-    text-decoration: none;
-    transition: color var(--dur-2) var(--ease-out);
+    color: var(--ink);
+    font-weight: 500;
+    text-decoration: underline transparent 1.5px;
+    text-underline-offset: 0.35em;
+    transition: text-decoration-color var(--dur-2) var(--ease-out);
   }
   .links-row a:hover {
-    color: var(--ink);
+    text-decoration-color: currentColor;
   }
 
-  /* ── Wordmark: the full-width name, cut off by the page's bottom edge ── */
-  .wordmark {
+  /* ── The name ── */
+  .name-box {
+    container-type: inline-size;
+  }
+  .big-name {
+    display: flex;
+    justify-content: space-between;
     font-family: var(--font-display);
-    font-size: clamp(6rem, 3rem + 21vw, 24rem);
-    line-height: 0.78;
-    letter-spacing: -0.035em;
-    text-align: center;
-    color: var(--ink);
-    margin-block-end: -0.12em;
+    font-size: calc(100cqi / var(--em));
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    line-height: 0.8;
+    white-space: nowrap;
+    padding-block: 0.06em 0.1em;
+    color: var(--sage);
     user-select: none;
+    touch-action: pan-y;
+  }
+  .big-name span:first-child {
+    margin-inline-start: -0.045em; /* optical: the Z lines up with the links above */
+  }
+  .big-name span {
+    font-stretch: var(--s);
+    transition: font-stretch var(--dur-4) var(--ease-out);
+  }
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .big-name:not(.is-seen) span {
+      font-stretch: 101%;
+    }
   }
 </style>

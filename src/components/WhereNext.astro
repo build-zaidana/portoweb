@@ -49,6 +49,7 @@ const doors: { label: string; href: string; icon: IconName; hint: string }[] = [
   .where {
     display: grid;
     gap: 2rem;
+    padding-block-end: clamp(4rem, 3rem + 4vw, 7rem);
   }
   @media (min-width: 64rem) {
     .where {
